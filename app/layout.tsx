@@ -1,27 +1,30 @@
 import type { Metadata, Viewport } from "next";
-import { Bebas_Neue, Space_Grotesk, Inter } from "next/font/google";
+import localFont from "next/font/local";
 import { Analytics } from "@vercel/analytics/next";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import "./globals.css";
 
-const bebasNeue = Bebas_Neue({
-  subsets: ["latin"],
+// Self-hosted Google Fonts (latin subset, SIL OFL). Loading them from Google at
+// build time made Vercel builds fail intermittently inside next/font/google.
+const bebasNeue = localFont({
+  src: "./fonts/BebasNeue-Regular-latin.woff2",
   variable: "--font-bebas",
   weight: "400",
   display: "swap",
 });
 
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
+const spaceGrotesk = localFont({
+  src: "./fonts/SpaceGrotesk-Variable-latin.woff2",
   variable: "--font-space-grotesk",
-  weight: ["400", "500", "600", "700"],
+  weight: "300 700",
   display: "swap",
 });
 
-const inter = Inter({
-  subsets: ["latin"],
+const inter = localFont({
+  src: "./fonts/Inter-Variable-latin.woff2",
   variable: "--font-inter",
+  weight: "100 900",
   display: "swap",
 });
 
