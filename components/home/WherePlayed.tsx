@@ -10,7 +10,6 @@ export default function WherePlayed() {
       style={{
         background: "var(--bg-surface)",
         borderBottom: "1px solid rgba(204,17,51,0.15)",
-        paddingBlock: "clamp(2rem, 3.5vw, 3.5rem)",
       }}
     >
       <div className="hw-page-container">
@@ -22,17 +21,17 @@ export default function WherePlayed() {
           />
         </ScrollReveal>
 
-        <div className="mt-14 md:mt-20 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="mt-6 grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-4 md:mt-10 lg:grid-cols-3 lg:gap-5">
           {conventions.map((name, i) => (
-            <ScrollReveal key={name} delay={i * 0.07}>
+            <ScrollReveal key={name} delay={i * 0.05} className="h-full">
               <div
-                className="flex items-center gap-4 px-6 py-6"
+                className="flex h-full items-center gap-4 px-4 py-3.5 md:px-6 md:py-5"
                 style={{
                   border: "1px solid rgba(204,17,51,0.2)",
                   background: "rgba(31, 0, 13, 0.45)",
                 }}
               >
-                <div className="w-1 h-9 flex-shrink-0" style={{ background: "var(--accent-red)" }} />
+                <div className="w-1 h-7 flex-shrink-0" style={{ background: "var(--accent-red)" }} />
                 <span
                   className="font-normal leading-tight"
                   style={{
@@ -51,7 +50,7 @@ export default function WherePlayed() {
 
         <ScrollReveal delay={0.12}>
           <p
-            className="mt-6 md:mt-7 text-sm md:text-base leading-relaxed max-w-2xl"
+            className="mt-4 max-w-2xl text-[0.9375rem] leading-relaxed md:mt-6 md:text-base"
             style={{
               color: "var(--text-secondary)",
               fontFamily: "var(--font-space-grotesk)",

@@ -4,7 +4,7 @@ interface Props {
 
 export default function YouTubeEmbed({ playlistId }: Props) {
   return (
-    <div className="relative w-full aspect-video min-h-[220px]">
+    <div className="relative w-full aspect-video">
       <iframe
         width="560"
         height="315"

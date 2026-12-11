@@ -22,21 +22,17 @@ export default function MusicPage() {
 
       {/* Spotify embed */}
       <section className="hw-page-section">
-        <div className="hw-page-container max-w-2xl">
+        <div className="hw-page-container max-w-2xl space-y-5 md:space-y-8">
           <ScrollReveal>
             <SpotifyEmbed trackId={SPOTIFY_SINGLE_TRACK_ID} title="Human Wannabes single on Spotify" />
           </ScrollReveal>
 
           <ScrollReveal>
-            <div className="mt-8 md:mt-10">
-              <SpotifyEmbed trackId={SPOTIFY_TRACK_ID || undefined} />
-            </div>
+            <SpotifyEmbed trackId={SPOTIFY_TRACK_ID || undefined} />
           </ScrollReveal>
 
           <ScrollReveal>
-            <div className="mt-8 md:mt-10">
-              <SoundCloudEmbed playerUrl={SOUNDCLOUD_PLAYER_URL} title="Persona Battle Medley" />
-            </div>
+            <SoundCloudEmbed playerUrl={SOUNDCLOUD_PLAYER_URL} title="Persona Battle Medley" />
           </ScrollReveal>
         </div>
       </section>
@@ -45,11 +41,11 @@ export default function MusicPage() {
       <section className="hw-page-section hw-page-section-surface">
         <div className="hw-page-container">
           <ScrollReveal>
-            <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-8 md:gap-10">
+            <div className="flex flex-col items-stretch justify-between gap-5 md:flex-row md:items-center md:gap-10">
               <div>
                 <p
                   className="text-xs tracking-[0.4em] uppercase mb-3"
-                  style={{ color: "var(--accent-red)", fontFamily: "var(--font-space-grotesk)" }}
+                  style={{ color: "var(--accent-red-bright)", fontFamily: "var(--font-space-grotesk)" }}
                 >
                   More Coming Soon
                 </p>
@@ -65,7 +61,7 @@ export default function MusicPage() {
                   Follow Us for New Releases
                 </h2>
                 <p
-                  className="mt-3 text-sm"
+                  className="mt-3 text-[0.9375rem] leading-relaxed md:text-sm"
                   style={{ color: "var(--text-secondary)", fontFamily: "var(--font-space-grotesk)" }}
                 >
                   We regularly upload new covers and original content on YouTube and Instagram.
@@ -75,14 +71,14 @@ export default function MusicPage() {
                 href="https://www.youtube.com/playlist?list=PLdoWMpbmbJL_uFuHmBrRtHgDXGgOTo1ht"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hw-btn-ghost flex-shrink-0 inline-flex items-center gap-2 text-xs tracking-[0.25em] uppercase px-6 py-3"
+                className="hw-btn-ghost hw-press inline-flex h-12 flex-shrink-0 items-center justify-center gap-2 px-6 text-xs uppercase tracking-[0.25em]"
                 style={{
                   border: "1px solid rgba(245,230,200,0.35)",
                   color: "var(--accent-cream)",
                   fontFamily: "var(--font-space-grotesk)",
                 }}
               >
-                Watch on YouTube -&gt;
+                Watch on YouTube →
               </a>
             </div>
           </ScrollReveal>

@@ -31,6 +31,9 @@ const inter = localFont({
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  // Tints the mobile browser chrome (Safari/Chrome address bar) to match the site
+  themeColor: "#0a0005",
+  colorScheme: "dark",
 };
 
 export const metadata: Metadata = {
@@ -54,7 +57,7 @@ export default function RootLayout({
       data-scroll-behavior="smooth"
       className={`${bebasNeue.variable} ${spaceGrotesk.variable} ${inter.variable}`}
     >
-      <body className="flex flex-col min-h-screen" style={{ background: "var(--bg-base)" }}>
+      <body className="flex flex-col min-h-svh" style={{ background: "var(--bg-base)" }}>
         <Navbar />
         <main className="flex-1">{children}</main>
         <Footer />

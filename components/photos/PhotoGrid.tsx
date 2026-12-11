@@ -1,7 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { useBodyScrollLock } from "@/lib/use-body-scroll-lock";
 
 export type Photo = {
   src: string;
@@ -35,7 +37,7 @@ function PhotoPlaceholder({ index }: { index: number }) {
   const eventLabels = ["Live Performance", "Cherry Blossom Fest", "Anime Otapia", "OtakuFest", "Miku Only", "Backstage", "Group Shot", "Stage Setup", "Crowd Shot", "With Fans", "Convention Hall", "Sound Check"];
   return (
     <div
-      className="relative aspect-square overflow-hidden flex items-center justify-center group cursor-pointer"
+      className="relative aspect-square overflow-hidden flex items-center justify-center"
       style={{
         background: "#150010",
         border: "1px solid rgba(204,17,51,0.15)",
@@ -61,7 +63,7 @@ function PhotoPlaceholder({ index }: { index: number }) {
         <CameraIcon />
         <p
           className="text-xs tracking-[0.15em] uppercase text-center px-2"
-          style={{ color: "var(--text-secondary)", fontFamily: "var(--font-space-grotesk)", fontSize: "0.6rem" }}
+          style={{ color: "var(--text-secondary)", fontFamily: "var(--font-space-grotesk)", fontSize: "0.625rem" }}
         >
           {eventLabels[index % eventLabels.length]}
         </p>
@@ -74,9 +76,158 @@ interface Props {
   photos?: Photo[];
 }
 
+const ui = { fontFamily: "var(--font-space-grotesk)" };
+
+function Lightbox({
+  photos,
+  index,
+  onIndexChange,
+  onClose,
+}: {
+  photos: Photo[];
+  index: number;
+  onIndexChange: (index: number) => void;
+  onClose: () => void;
+}) {
+  const photo = photos[index];
+  const count = photos.length;
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  useBodyScrollLock(true);
+
+  const go = useCallback(
+    (delta: number) => onIndexChange((index + delta + count) % count),
+    [index, count, onIndexChange],
+  );
+
+  useEffect(() => {
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    closeRef.current?.focus({ preventScroll: true });
+    return () => previouslyFocused?.focus?.({ preventScroll: true });
+  }, []);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+      else if (event.key === "ArrowRight") go(1);
+      else if (event.key === "ArrowLeft") go(-1);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [go, onClose]);
+
+  const navButton =
+    "flex h-12 w-12 items-center justify-center rounded-full bg-black/50 text-white/85 transition-colors hover:bg-black/70 hover:text-white";
+
+  return (
+    <div
+      className="fixed inset-0 z-[70] flex flex-col bg-[#050003]"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Photo viewer"
+      onClick={onClose}
+      onTouchStart={(e) => {
+        touchStart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      }}
+      onTouchEnd={(e) => {
+        const start = touchStart.current;
+        touchStart.current = null;
+        if (!start || count < 2) return;
+        const dx = e.changedTouches[0].clientX - start.x;
+        const dy = e.changedTouches[0].clientY - start.y;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
+      }}
+    >
+      {/* Top bar */}
+      <div
+        className="flex shrink-0 items-center justify-between px-4"
+        style={{ paddingTop: "max(0.75rem, env(safe-area-inset-top))" }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <p className="text-xs uppercase tracking-[0.2em] text-white/70" style={ui} aria-live="polite">
+          {index + 1} / {count}
+        </p>
+        <button
+          ref={closeRef}
+          type="button"
+          onClick={onClose}
+          className="-mr-2 flex h-12 w-12 items-center justify-center text-white/85 hover:text-white"
+          aria-label="Close photo viewer"
+        >
+          <X size={26} />
+        </button>
+      </div>
+
+      {/* Image */}
+      <div className="relative flex min-h-0 flex-1 items-center justify-center px-2 md:px-20">
+        <Image
+          key={photo.src}
+          src={photo.src}
+          alt={photo.alt}
+          width={photo.width}
+          height={photo.height}
+          unoptimized
+          className="h-auto max-h-full w-auto max-w-full object-contain"
+          onClick={(e) => e.stopPropagation()}
+        />
+        {count > 1 && (
+          <>
+            <button
+              type="button"
+              aria-label="Previous photo"
+              onClick={(e) => {
+                e.stopPropagation();
+                go(-1);
+              }}
+              className={`absolute left-2 top-1/2 hidden -translate-y-1/2 md:flex ${navButton}`}
+            >
+              <ChevronLeft size={26} />
+            </button>
+            <button
+              type="button"
+              aria-label="Next photo"
+              onClick={(e) => {
+                e.stopPropagation();
+                go(1);
+              }}
+              className={`absolute right-2 top-1/2 hidden -translate-y-1/2 md:flex ${navButton}`}
+            >
+              <ChevronRight size={26} />
+            </button>
+          </>
+        )}
+      </div>
+
+      {/* Bottom bar: credits + thumb-reachable prev/next on phones */}
+      <div
+        className="flex shrink-0 items-center justify-between gap-3 px-4 pt-3"
+        style={{ paddingBottom: "max(1rem, env(safe-area-inset-bottom))" }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        {count > 1 && (
+          <button type="button" aria-label="Previous photo" onClick={() => go(-1)} className={`md:hidden ${navButton}`}>
+            <ChevronLeft size={24} />
+          </button>
+        )}
+        <p
+          className="min-w-0 flex-1 text-center text-[0.6875rem] uppercase tracking-[0.08em] text-white/70"
+          style={ui}
+        >
+          {[photo.event, photo.credits && `Credit: ${photo.credits}`].filter(Boolean).join(" · ")}
+        </p>
+        {count > 1 && (
+          <button type="button" aria-label="Next photo" onClick={() => go(1)} className={`md:hidden ${navButton}`}>
+            <ChevronRight size={24} />
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export default function PhotoGrid({ photos }: Props) {
   const [filter, setFilter] = useState("All");
-  const [lightbox, setLightbox] = useState<Photo | null>(null);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   const hasRealPhotos = photos && photos.length > 0;
   const filtered = hasRealPhotos
@@ -89,35 +240,47 @@ export default function PhotoGrid({ photos }: Props) {
 
   return (
     <div>
-      {/* Filter buttons */}
-      <div className="flex flex-wrap gap-3 mb-10 md:mb-12">
-        {allEvents.map((e) => (
-          <button
-            key={e}
-            onClick={() => setFilter(e)}
-            className="text-xs tracking-[0.2em] uppercase px-4 py-2 transition-all duration-200"
-            style={{
-              fontFamily: "var(--font-space-grotesk)",
-              background: filter === e ? "var(--accent-red)" : "transparent",
-              color: filter === e ? "#fff" : "var(--text-secondary)",
-              border: filter === e
-                ? "1px solid var(--accent-red)"
-                : "1px solid rgba(204,17,51,0.25)",
-            }}
-          >
-            {e}
-          </button>
-        ))}
-      </div>
+      {/* Filter chips: one swipeable row on phones, wrapping on larger screens */}
+      {allEvents.length > 1 && (
+        <div
+          className="hw-bleed-x hw-no-scrollbar mb-6 flex gap-2 overflow-x-auto md:mb-10 md:flex-wrap md:gap-3"
+          role="group"
+          aria-label="Filter photos by event"
+        >
+          {allEvents.map((e) => {
+            const active = filter === e;
+            return (
+              <button
+                key={e}
+                type="button"
+                onClick={() => setFilter(e)}
+                aria-pressed={active}
+                className="hw-press min-h-10 shrink-0 whitespace-nowrap px-4 text-xs uppercase tracking-[0.18em] transition-colors duration-200"
+                style={{
+                  ...ui,
+                  background: active ? "var(--accent-red)" : "transparent",
+                  color: active ? "#fff" : "var(--text-secondary)",
+                  border: active ? "1px solid var(--accent-red)" : "1px solid rgba(204,17,51,0.3)",
+                }}
+              >
+                {e}
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {/* Grid */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4">
+      <div className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4">
         {hasRealPhotos && filtered
           ? filtered.map((photo, i) => (
-              <div
-                key={i}
-                className="relative aspect-square overflow-hidden cursor-pointer group"
-                onClick={() => setLightbox(photo)}
+              <button
+                key={photo.src}
+                type="button"
+                className="group relative block aspect-square overflow-hidden"
+                style={{ background: "var(--bg-elevated)" }}
+                onClick={() => setLightboxIndex(i)}
+                aria-label={`Open photo: ${photo.alt}`}
               >
                 <Image
                   src={photo.src}
@@ -126,67 +289,33 @@ export default function PhotoGrid({ photos }: Props) {
                   sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
                   className="object-cover transition-transform duration-300 group-hover:scale-105"
                 />
-                <div
-                  className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-end p-3"
-                  style={{ background: "linear-gradient(to top, rgba(10,0,5,0.7) 0%, transparent 50%)" }}
-                >
-                  <div>
-                    {photo.credits && (
-                      <p
-                        className="text-[10px] tracking-[0.08em] uppercase"
-                        style={{ color: "rgba(255,255,255,0.78)", fontFamily: "var(--font-space-grotesk)" }}
-                      >
-                        Credit: {photo.credits}
-                      </p>
-                    )}
+                {photo.credits && (
+                  <div
+                    className="absolute inset-0 hidden items-end p-3 opacity-0 transition-opacity duration-200 group-hover:opacity-100 md:flex"
+                    style={{ background: "linear-gradient(to top, rgba(10,0,5,0.7) 0%, transparent 50%)" }}
+                  >
+                    <p
+                      className="text-[10px] uppercase tracking-[0.08em]"
+                      style={{ color: "rgba(255,255,255,0.78)", ...ui }}
+                    >
+                      Credit: {photo.credits}
+                    </p>
                   </div>
-                </div>
-              </div>
+                )}
+              </button>
             ))
           : Array.from({ length: PLACEHOLDER_COUNT }).map((_, i) => (
               <PhotoPlaceholder key={i} index={i} />
             ))}
       </div>
 
-      {/* Lightbox */}
-      {lightbox && (
-        <dialog
-          open
-          className="fixed inset-0 z-50 w-full h-full flex items-center justify-center p-4 md:p-8"
-          style={{ background: "rgba(0,0,0,0.9)", maxWidth: "100vw", maxHeight: "100vh", border: "none" }}
-          onClick={() => setLightbox(null)}
-        >
-          <div
-            className="relative max-w-4xl w-full"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <Image
-              src={lightbox.src}
-              alt={lightbox.alt}
-              width={lightbox.width}
-              height={lightbox.height}
-              unoptimized
-              className="w-full h-auto"
-              style={{ maxHeight: "80vh", objectFit: "contain" }}
-            />
-            {lightbox.credits && (
-              <p
-                className="mt-3 text-xs tracking-[0.08em] uppercase"
-                style={{ color: "var(--text-secondary)", fontFamily: "var(--font-space-grotesk)" }}
-              >
-                Credit: {lightbox.credits}
-              </p>
-            )}
-            <button
-              onClick={() => setLightbox(null)}
-              className="absolute -top-10 right-0 text-sm tracking-widest uppercase"
-              style={{ color: "var(--text-secondary)", fontFamily: "var(--font-space-grotesk)" }}
-              aria-label="Close"
-            >
-              Close ✕
-            </button>
-          </div>
-        </dialog>
+      {filtered && lightboxIndex !== null && filtered[lightboxIndex] && (
+        <Lightbox
+          photos={filtered}
+          index={lightboxIndex}
+          onIndexChange={setLightboxIndex}
+          onClose={() => setLightboxIndex(null)}
+        />
       )}
     </div>
   );

@@ -60,14 +60,16 @@
   --font-body:            var(--font-inter);
 }
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
+/* Note: no unlayered `* { margin: 0; padding: 0 }` reset here. Tailwind's
+   preflight already resets spacing inside @layer base; an unlayered rule would
+   beat every layered utility and silently zero out every padding and margin utility. */
 
 html {
   scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* Keep anchored content clear of the fixed 64px navbar */
+  scroll-padding-top: 72px;
 }
 
 body {
@@ -78,11 +80,23 @@ body {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: clip;
 }
+
+/* Visible keyboard focus everywhere (mouse/touch taps don't trigger it) */
+:focus-visible {
+  outline: 2px solid var(--accent-red-bright, #ff2244);
+  outline-offset: 3px;
+}
+
+button { cursor: pointer; }
 
 /* Shared page layout rhythm */
 :root {
   --page-max-width: 1120px;
+  /* Horizontal gutter of .hw-page-container (half of the width deduction) */
+  --page-gutter: 1.25rem;
 }
 
 .hw-page {
@@ -99,12 +113,12 @@ body {
   overflow: hidden;
   background: var(--bg-surface);
   border-bottom: 1px solid rgba(204, 17, 51, 0.2);
-  padding-top: clamp(7.5rem, 13vw, 10rem);
-  padding-bottom: clamp(4rem, 7vw, 6.25rem);
+  padding-top: clamp(5.5rem, 11vw, 8.5rem);
+  padding-bottom: clamp(2rem, 5vw, 4.5rem);
 }
 
 .hw-page-section {
-  padding-block: clamp(2rem, 3.5vw, 3.5rem);
+  padding-block: clamp(2rem, 4vw, 3.5rem);
 }
 
 .hw-page-section-surface {
@@ -113,6 +127,7 @@ body {
 }
 
 @media (min-width: 768px) {
+  :root { --page-gutter: 2.5rem; }
   .hw-page-container {
     width: min(var(--page-max-width), calc(100% - 5rem));
   }
@@ -248,4 +263,59 @@ body {
 }
 @media (prefers-reduced-motion: reduce) {
   .hw-scroll-hint-arrow { animation: none; }
+}
+
+/* Let a horizontal scroller run edge-to-edge on phones while its first and
+   last items still line up with the page gutter. */
+.hw-bleed-x {
+  margin-inline: calc(var(--page-gutter) * -1);
+  padding-inline: var(--page-gutter);
+  scroll-padding-inline: var(--page-gutter);
+}
+@media (min-width: 768px) {
+  .hw-bleed-x { margin-inline: 0; padding-inline: 0; scroll-padding-inline: 0; }
+}
+
+.hw-no-scrollbar { scrollbar-width: none; }
+.hw-no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Touch feedback: hover styles never fire on phones, so give taps a response */
+.hw-press { transition: transform 0.15s ease, filter 0.2s, border-color 0.2s, background-color 0.2s; }
+.hw-press:active { transform: scale(0.97); }
+
+/* ─── Hero entrance (pure CSS: paints with the HTML, no JS wait) ─── */
+@keyframes hw-fade-up {
+  from { opacity: 0; transform: translateY(var(--hw-from-y, 20px)); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes hw-fade-right {
+  from { opacity: 0; transform: translateX(-22px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes hw-pop {
+  from { transform: scale(0); }
+  to   { transform: scale(1); }
+}
+.hw-enter-up    { animation: hw-fade-up 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.hw-enter-right { animation: hw-fade-right 0.6s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.hw-enter-pop   { animation: hw-pop 0.3s ease-out both; }
+
+/* ─── Scroll reveal (progressive enhancement, see ScrollReveal.tsx) ─── */
+.hw-reveal {
+  transition:
+    opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--hw-reveal-delay, 0s);
+}
+.hw-reveal[data-reveal="hidden"] {
+  opacity: 0;
+  transform: translate3d(var(--hw-reveal-x, 0), var(--hw-reveal-y, 28px), 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .hw-enter-up, .hw-enter-right, .hw-enter-pop { animation: none; }
+  .hw-reveal { transition: none; }
+  .hw-reveal[data-reveal="hidden"] { opacity: 1; transform: none; }
+  .hw-press:active { transform: none; }
 }

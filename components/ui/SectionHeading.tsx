@@ -3,9 +3,11 @@ interface Props {
   title: string;
   subtitle?: string;
   center?: boolean;
+  /** Heading level: page heroes render the page's single h1. */
+  as?: "h1" | "h2";
 }
 
-export default function SectionHeading({ eyebrow, title, subtitle, center }: Props) {
+export default function SectionHeading({ eyebrow, title, subtitle, center, as: Heading = "h2" }: Props) {
   const align = center ? "text-center" : "";
   const autoMargin = center ? "mx-auto" : "";
 
@@ -13,31 +15,31 @@ export default function SectionHeading({ eyebrow, title, subtitle, center }: Pro
     <div className={align}>
       {eyebrow && (
         <p
-          className="text-xs tracking-[0.4em] uppercase mb-5"
-          style={{ color: "var(--accent-red)", fontFamily: "var(--font-space-grotesk)" }}
+          className="mb-3 text-xs uppercase tracking-[0.4em] md:mb-4"
+          style={{ color: "var(--accent-red-bright)", fontFamily: "var(--font-space-grotesk)" }}
         >
           {eyebrow}
         </p>
       )}
       <div
-        className={`w-12 h-px mb-7 md:mb-8 ${autoMargin}`}
+        className={`mb-4 h-px w-12 md:mb-6 ${autoMargin}`}
         style={{ background: "var(--accent-red)" }}
       />
-      <h2
+      <Heading
         className="font-normal"
         style={{
           fontFamily: "var(--font-bebas)",
-          fontSize: "clamp(3rem, 6.4vw, 5.4rem)",
+          fontSize: "clamp(2.5rem, 6vw, 5rem)",
           color: "var(--text-primary)",
           letterSpacing: "0.02em",
           lineHeight: 0.95,
         }}
       >
         {title}
-      </h2>
+      </Heading>
       {subtitle && (
         <p
-          className={`mt-6 md:mt-7 text-sm md:text-base leading-relaxed max-w-2xl ${autoMargin}`}
+          className={`mt-3 max-w-2xl text-[0.9375rem] leading-relaxed md:mt-5 md:text-base ${autoMargin}`}
           style={{
             color: "var(--text-secondary)",
             fontFamily: "var(--font-space-grotesk)",

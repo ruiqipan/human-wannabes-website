@@ -12,10 +12,9 @@ export default function WhoWeAre() {
         background: "var(--bg-base)",
         borderTop: "1px solid rgba(204,17,51,0.15)",
         borderBottom: "1px solid rgba(204,17,51,0.15)",
-        paddingBlock: "clamp(2rem, 3.5vw, 3.5rem)",
       }}
     >
-      <div className="hw-page-container grid grid-cols-1 lg:grid-cols-2 gap-14 lg:gap-24 items-start">
+      <div className="hw-page-container grid grid-cols-1 items-start gap-4 md:gap-8 lg:grid-cols-2 lg:gap-20">
         <ScrollReveal>
           <SectionHeading
             eyebrow="The Band"
@@ -27,7 +26,7 @@ export default function WhoWeAre() {
         <ScrollReveal delay={0.12}>
           <div>
             <p
-              className="text-base leading-relaxed mb-6"
+              className="text-[0.9375rem] leading-[1.7] md:text-base"
               style={{ color: "var(--text-secondary)", fontFamily: "var(--font-space-grotesk)" }}
             >
               {descriptionBeforeHaz}

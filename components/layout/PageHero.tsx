@@ -22,7 +22,7 @@ export default function PageHero({ eyebrow, title, subtitle }: PageHeroProps) {
         }}
       />
       <div className="hw-page-container">
-        <SectionHeading eyebrow={eyebrow} title={title} subtitle={subtitle} />
+        <SectionHeading as="h1" eyebrow={eyebrow} title={title} subtitle={subtitle} />
       </div>
     </section>
   );
